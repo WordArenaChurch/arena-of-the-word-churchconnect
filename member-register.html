@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Member Registration - Word Arena</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; color: white; padding: 20px; box-sizing: border-box;}
+        .box { background: #2a2a2a; padding: 30px; border-radius: 10px; width: 100%; max-width: 400px; border-top: 5px solid #D4AF37; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
+        img { display: block; margin: 0 auto 15px auto; width: 80px; height: 80px; border-radius: 50%; border: 2px solid #D4AF37; object-fit: cover; }
+        h2 { text-align: center; color: #D4AF37; margin-bottom: 10px; }
+        p { text-align: center; font-size: 13px; color: #999; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
+        button { width: 100%; padding: 12px; background-color: #4B0082; color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 15px; border-radius: 5px; }
+        button:hover { background-color: #3a0066; }
+        #message { text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <img src="logo.jpg" alt="Logo">
+        <h2>Member Registration</h2>
+        <p>Welcome to the family! Create your login below.</p>
+        
+        <label>Full Name</label>
+        <input type="text" id="fullName" placeholder="Enter your full name" required>
+
+        <label>Email Address</label>
+        <input type="email" id="email" placeholder="Enter your email" required>
+
+        <label>Password</label>
+        <input type="text" id="password" value="WordArena2024!" placeholder="Password" required>
+
+        <button onclick="registerMember()" id="regBtn">Create My Account</button>
+        <p id="message"></p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function registerMember() {
+            const name = document.getElementById('fullName').value;
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            const msg = document.getElementById('message');
+            const btn = document.getElementById('regBtn');
+
+            if(!name || !email || !pass) { alert("Please fill all fields."); return; }
+
+            btn.textContent = 'Creating...'; btn.disabled = true;
+
+            // 1. Create the Auth User
+            const { data: authData, error: authError } = await supabaseClient.auth.signUp({
+                email: email, password: pass
+            });
+
+            if (authError) {
+                msg.textContent = "Error: " + authError.message;
+                msg.style.color = 'red';
+                btn.textContent = 'Create My Account'; btn.disabled = false;
+                return;
+            }
+
+            // 2. Create the Profile with the 'Member' role
+            const { error: profileError } = await supabaseClient.from('profiles').insert([{
+                id: authData.user.id,
+                full_name: name,
+                role: 'Member', // Hardcoded to Member for safety!
+                email: email
+            }]);
+
+            if (profileError) {
+                msg.textContent = "Profile Error: " + profileError.message;
+                msg.style.color = 'red';
+            } else {
+                msg.textContent = "Account created! You can now log in.";
+                msg.style.color = "green";
+                document.getElementById('fullName').value = '';
+                document.getElementById('email').value = '';
+                // Wait 3 seconds, then send them to the login page
+                setTimeout(() => { window.location.href = 'login.html'; }, 3000);
+            }
+            btn.textContent = 'Create My Account'; btn.disabled = false;
+        }
+    </script>
+</body>
+</html>
