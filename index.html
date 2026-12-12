@@ -88,6 +88,10 @@
         .name-list-item { padding: 10px 0; border-bottom: 1px solid #333; font-size: 14px; color: #E6E6FA; }
         
         input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
+        
+        .sermon-card { background: #2a2a2a; border-radius: 12px; padding: 20px; margin-bottom: 30px; border: 1px solid #D4AF37; display: flex; justify-content: space-between; align-items: center; }
+        .sermon-card h4 { margin: 0 0 5px 0; color: #D4AF37; }
+        .sermon-card a { background: #d9534f; color: white; text-decoration: none; padding: 10px 15px; border-radius: 5px; font-weight: bold; font-size: 14px; }
     </style>
 </head>
 <body>
@@ -139,6 +143,17 @@
         <div class="welcome-section">
             <h2 id="greeting">Loading...</h2>
             <p id="sub-greeting">Here is what is happening in the church today.</p>
+        </div>
+
+        <!-- LATEST SERMON (Visible to everyone) -->
+        <div id="sermonContainer" style="display: none;">
+            <div class="sermon-card">
+                <div>
+                    <h4><i class="fa-solid fa-play-circle"></i> Latest Sermon</h4>
+                    <p style="font-size: 12px; color: #999; margin: 0;" id="sermonTitle">Loading...</p>
+                </div>
+                <a href="#" id="sermonLink" target="_blank">Watch</a>
+            </div>
         </div>
 
         <div id="personal-view" style="display: none; margin-bottom: 30px;">
@@ -321,6 +336,14 @@
                 document.getElementById('birthdayText').textContent = `Join us in wishing ${birthdaysToday.join(' and ')} a very Happy Birthday! 🎉`;
             }
 
+            // --- LATEST SERMON ---
+            const { data: latestSermon } = await supabaseClient.from('announcements').select('*').not('sermon_url', 'is', null).order('created_at', { ascending: false }).limit(1);
+            if (latestSermon && latestSermon.length > 0) {
+                document.getElementById('sermonContainer').style.display = 'block';
+                document.getElementById('sermonTitle').textContent = latestSermon[0].title;
+                document.getElementById('sermonLink').href = latestSermon[0].sermon_url;
+            }
+
             // --- ROLE LOGIC ---
             if (currentUserRole === 'Member') {
                 document.getElementById('personal-view').style.display = 'block';
@@ -346,9 +369,8 @@
                 document.getElementById('admin-view').style.display = 'block';
                 
                 if (currentUserRole === 'Leader') {
-                    // Show Personal Stats for Leaders
                     document.getElementById('personal-view').style.display = 'block';
-                    document.getElementById('member-view').style.display = 'block'; // Show devotional box
+                    document.getElementById('member-view').style.display = 'block'; 
                     document.getElementById('sub-greeting').textContent = "Here is what is happening in the church today.";
                     
                     fetchDailyDevotional();

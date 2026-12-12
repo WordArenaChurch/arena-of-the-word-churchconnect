@@ -5,124 +5,54 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Announcements - Word Arena</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-        /* Glassmorphism Header for Sub-pages */
-.header-container {
-    position: relative;
-    width: 100%;
-    height: 120px; /* Smaller height for sub-pages */
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-bottom: 3px solid #D4AF37;
-    margin-bottom: 20px; /* Space before the forms */
-}
-
-.header-bg {
-    position: absolute;
-    top: -20px; left: -20px;
-    width: calc(100% + 40px); height: calc(100% + 40px);
-    background-image: url('logo.jpg');
-    background-size: cover;
-    background-position: center;
-    filter: blur(8px) brightness(0.4);
-    z-index: 1;
-}
-
-.header-glass {
-    position: relative;
-    z-index: 2;
-    background: rgba(26, 26, 26, 0.7);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    width: 90%;
-    max-width: 500px;
-    border-radius: 12px;
-    border: 1px solid rgba(212, 175, 55, 0.3);
-    padding: 15px 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-}
-
-.header-glass h2 {
-    margin: 0;
-    font-size: 18px;
-    color: #D4AF37;
-    text-shadow: 1px 1px 3px rgba(0,0,0,0.8);
-}
-
-.back-btn {
-    color: #E6E6FA;
-    text-decoration: none;
-    font-weight: bold;
-    font-size: 14px;
-    transition: color 0.3s;
-}
-
-.back-btn:hover {
-    color: #D4AF37;
-}
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
-    .header { background: linear-gradient(180deg, #2a004d 0%, #1a1a1a 100%); color: #D4AF37; padding: 15px; text-align: center; border-radius: 8px; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
-    .container { max-width: 600px; margin: auto; background: #2a2a2a; padding: 20px; border-radius: 10px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-bottom: 20px; }
-    input, textarea, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #1a1a1a; color: white; }
-    textarea { height: 100px; resize: vertical; }
-    button { 
-    background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); 
-    color: #D4AF37; 
-    border: 1px solid #D4AF37; 
-    font-weight: bold; 
-    cursor: pointer; 
-    box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-    transition: all 0.3s ease;
-}
-button:hover { 
-    background: linear-gradient(135deg, #2a004d 0%, #4B0082 100%); 
-    transform: translateY(-1px);
-    box-shadow: 0 6px 8px rgba(212, 175, 55, 0.3);
-}
-    .back-btn { display: inline-block; margin-bottom: 20px; color: #D4AF37; text-decoration: none; font-weight: bold; }
-    .announcement-card { border-left: 5px solid #D4AF37; background: #1a1a1a; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
-    .announcement-title { font-size: 18px; font-weight: bold; color: #D4AF37; margin-bottom: 5px; }
-    .announcement-meta { font-size: 12px; color: #999; margin-bottom: 10px; }
-    .announcement-body { font-size: 15px; color: #E6E6FA; line-height: 1.5; white-space: pre-wrap; }
-</style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
+        .header-container { position: relative; width: 100%; height: 120px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
+        .header-bg { position: absolute; top: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.4); z-index: 1; }
+        .header-glass { position: relative; z-index: 2; background: rgba(26, 26, 26, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: 90%; max-width: 500px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; }
+        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .back-btn:hover { color: #D4AF37; }
+        .container { max-width: 600px; margin: auto; background: #2a2a2a; padding: 20px; border-radius: 10px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-bottom: 20px; }
+        input, textarea, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; font-family: inherit; }
+        textarea { height: 100px; resize: vertical; }
+        button { background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; cursor: pointer; padding: 15px; }
+        
+        .announcement-card { background: #fafafa; color: #333; padding: 20px; border-radius: 8px; margin-bottom: 15px; border-left: 5px solid #D4AF37; }
+        .announcement-title { font-size: 18px; font-weight: bold; color: #4B0082; margin-bottom: 5px; }
+        .announcement-meta { font-size: 12px; color: #777; margin-bottom: 10px; }
+        .announcement-body { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin-bottom: 15px; }
+        .video-btn { display: inline-block; background: #d9534f; color: white; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-size: 14px; font-weight: bold; }
+    </style>
 </head>
 <body>
 
-    <!-- This is the Pastor's Form. It is hidden by default (style="display: none;") -->
     <div class="header-container">
-    <div class="header-bg"></div>
-    <div class="header-glass">
-        <a href="index.html" class="back-btn">← Dashboard</a>
-        <h2>Announcements</h2>
+        <div class="header-bg"></div>
+        <div class="header-glass">
+            <a href="index.html" class="back-btn">← Dashboard</a>
+            <h2>Announcements</h2>
+        </div>
     </div>
-</div>
 
-<div class="container" id="pastorFormContainer" style="display: none;">
-
+    <div class="container" id="pastorFormContainer" style="display: none;">
+        <h3 style="color: #D4AF37;">Post an Announcement</h3>
         <form id="announcementForm">
             <label>Title</label>
-            <input type="text" id="title" placeholder="e.g. Sunday Service Theme" required>
-
+            <input type="text" id="title" required>
             <label>Message</label>
-            <textarea id="message" placeholder="Type your message here..." required></textarea>
-
-            <button type="submit" id="submitBtn">Publish Announcement</button>
+            <textarea id="message" required></textarea>
+            <label>YouTube Link (Optional)</label>
+            <input type="url" id="sermonUrl" placeholder="https://youtube.com/watch?v=...">
+            <button type="submit" id="submitBtn">Publish</button>
         </form>
-        <p id="statusMessage" style="color: green; font-weight: bold; text-align: center;"></p>
+        <p id="statusMessage" style="text-align: center; font-weight: bold;"></p>
     </div>
 
     <div class="container">
-        <!-- If a Leader is viewing, they need a way to go back -->
-        <a href="index.html" class="back-btn" id="leaderBackBtn">← Back to Dashboard</a>
-        <h3>Recent Announcements</h3>
-        <div id="announcementsList">
-            <p>Loading announcements...</p>
-        </div>
+        <h3 style="color: #D4AF37;">Recent Announcements</h3>
+        <div id="announcementsList"><p>Loading...</p></div>
     </div>
 
     <script>
@@ -130,107 +60,59 @@ button:hover {
         const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-        // --- 1. SECURITY CHECK & ROLE CHECK ---
-        async function checkAuthAndRole() {
-            // Check if they are logged in
+        async function checkAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session) {
-                window.location.href = 'login.html';
-                return false;
-            }
-
-            // Check their role in the profiles table
-            const { data: profile, error } = await supabaseClient
-                .from('profiles')
-                .select('role')
-                .eq('id', session.user.id)
-                .single();
-
-            // If they are a Pastor, show the form
-            if (profile && profile.role === 'Pastor') {
-                document.getElementById('pastorFormContainer').style.display = 'block'; // Show form
-                document.getElementById('leaderBackBtn').style.display = 'none'; // Hide duplicate back button
-            }
-            // If they are a Leader, the form stays hidden (display: none) and they only see the list
-
+            if (!session) { window.location.href = 'login.html'; return false; }
+            const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', session.user.id).single();
+            if (profile.role === 'Pastor') document.getElementById('pastorFormContainer').style.display = 'block';
             return true;
         }
 
-        // --- 2. LOAD ANNOUNCEMENTS ---
         async function loadAnnouncements() {
-            if (!await checkAuthAndRole()) return;
-
+            if (!await checkAuth()) return;
             const listContainer = document.getElementById('announcementsList');
-            
-            const { data, error } = await supabaseClient
-                .from('announcements')
-                .select('*')
-                .order('created_at', { ascending: false });
+            const { data, error } = await supabaseClient.from('announcements').select('*').order('created_at', { ascending: false });
 
-            if (error) {
-                listContainer.innerHTML = '<p style="color: red;">Error loading announcements.</p>';
-                return;
-            }
-
-            if (data.length === 0) {
-                listContainer.innerHTML = '<p>No announcements yet.</p>';
-                return;
-            }
+            if (error || data.length === 0) { listContainer.innerHTML = '<p style="color:#999;">No announcements yet.</p>'; return; }
 
             listContainer.innerHTML = ''; 
             data.forEach(item => {
-                const date = new Date(item.created_at).toLocaleDateString('en-GB', { 
-                    weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' 
-                });
+                const date = new Date(item.created_at).toLocaleDateString('en-GB', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+                
+                // Add video button if sermon_url exists
+                let videoHtml = '';
+                if (item.sermon_url) {
+                    videoHtml = `<a href="${item.sermon_url}" target="_blank" class="video-btn"><i class="fa-brands fa-youtube"></i> Watch Sermon</a>`;
+                }
 
-                const div = document.createElement('div');
-                div.className = 'announcement-card';
-                div.innerHTML = `
-                    <div class="announcement-title">${item.title}</div>
-                    <div class="announcement-meta">Posted by ${item.author} on ${date}</div>
-                    <div class="announcement-body">${item.message}</div>
+                listContainer.innerHTML += `
+                    <div class="announcement-card">
+                        <div class="announcement-title">${item.title}</div>
+                        <div class="announcement-meta">Posted by ${item.author} on ${date}</div>
+                        <div class="announcement-body">${item.message}</div>
+                        ${videoHtml}
+                    </div>
                 `;
-                listContainer.appendChild(div);
             });
         }
 
-        // --- 3. PUBLISH ANNOUNCEMENT (Only works if form is visible) ---
         document.getElementById('announcementForm').addEventListener('submit', async (e) => {
             e.preventDefault(); 
+            const btn = document.getElementById('submitBtn'); const msg = document.getElementById('statusMessage');
+            btn.textContent = 'Publishing...'; btn.disabled = true;
 
-            const submitBtn = document.getElementById('submitBtn');
-            const statusMessage = document.getElementById('statusMessage');
-            
-            submitBtn.textContent = 'Publishing...';
-            submitBtn.disabled = true;
+            const { error } = await supabaseClient.from('announcements').insert([{ 
+                title: document.getElementById('title').value, 
+                message: document.getElementById('message').value, 
+                sermon_url: document.getElementById('sermonUrl').value || null,
+                author: 'Pastor' 
+            }]);
 
-            const title = document.getElementById('title').value;
-            const message = document.getElementById('message').value;
-
-            const { error } = await supabaseClient
-                .from('announcements')
-                .insert([{ 
-                    title: title, 
-                    message: message, 
-                    author: 'Pastor' 
-                }]);
-
-            if (error) {
-                console.error(error);
-                statusMessage.textContent = 'Error publishing announcement.';
-                statusMessage.style.color = 'red';
-            } else {
-                statusMessage.textContent = 'Announcement published successfully!';
-                statusMessage.style.color = 'green';
-                document.getElementById('announcementForm').reset(); 
-                loadAnnouncements(); 
-            }
-
-            submitBtn.textContent = 'Publish Announcement';
-            submitBtn.disabled = false;
+            if (error) { msg.textContent = 'Error publishing.'; msg.style.color = 'red'; } 
+            else { msg.textContent = 'Published successfully!'; msg.style.color = 'green'; document.getElementById('announcementForm').reset(); loadAnnouncements(); }
+            btn.textContent = 'Publish'; btn.disabled = false;
         });
 
-        // Run checks and load when page opens
         loadAnnouncements();
     </script>
 </body>
