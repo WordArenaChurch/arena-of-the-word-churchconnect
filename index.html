@@ -64,10 +64,13 @@
         .list-item-left { display: flex; align-items: center; gap: 10px; }
         .list-icon { color: #D4AF37; }
 
-        .verse-box { background: linear-gradient(135deg, #2a004d 0%, #1a1a1a 100%); border: 1px solid #D4AF37; border-radius: 12px; padding: 25px; text-align: center; margin-bottom: 30px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); }
-        .verse-text { font-size: 18px; font-style: italic; color: #E6E6FA; margin-bottom: 10px; line-height: 1.6; }
-        .verse-ref { font-size: 14px; color: #D4AF37; font-weight: bold; }
-        
+        /* UPDATED DEVOTIONAL CARD */
+        .devotional-card { background: linear-gradient(135deg, #2a004d 0%, #1a1a1a 100%); border: 1px solid #D4AF37; border-radius: 12px; padding: 20px; margin-bottom: 30px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: transform 0.3s; }
+        .devotional-card:hover { transform: translateY(-2px); }
+        .devotional-card h4 { margin: 0 0 5px 0; color: #D4AF37; font-size: 18px; }
+        .devotional-card p { margin: 0; font-size: 13px; color: #ccc; }
+        .devotional-card i { color: #D4AF37; font-size: 24px; }
+
         .message-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
         .message-box { background: #2a2a2a; padding: 20px; border-radius: 12px; border: 1px solid #4B0082; }
         .message-box h4 { color: #D4AF37; margin-top: 0; margin-bottom: 15px; }
@@ -234,12 +237,16 @@
             </div>
         </div>
 
-        <!-- MEMBER EXCLUSIVE VIEW -->
+        <!-- MEMBER & LEADER EXCLUSIVE VIEW -->
         <div id="member-view" style="display: none;">
-            <div class="verse-box">
-                <h4 id="devotional-title" style="color: #D4AF37; margin-bottom: 10px;">Today's Devotional</h4>
-                <div class="verse-text" id="devotional-message">"Loading word..."</div>
-                <div class="verse-ref" id="devotional-date">- Loading</div>
+            
+            <!-- NEW COMPACT DEVOTIONAL CARD -->
+            <div class="devotional-card" id="devotionalCard" onclick="openDevotionalModal()">
+                <div>
+                    <h4 id="dev-title">Today's Devotional</h4>
+                    <p>Tap to read the word for today</p>
+                </div>
+                <i class="fa-solid fa-book-open"></i>
             </div>
 
             <h3 class="section-title">Direct Messages</h3>
@@ -277,6 +284,19 @@
 
     <!-- MODALS -->
     <div class="modal" id="statModal"><div class="modal-content"><div class="modal-header"><h3 id="modalTitle">Names</h3><button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
+    
+    <!-- DEVOTIONAL MODAL -->
+    <div class="modal" id="devotionalModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalDevTitle">Devotional</h3>
+                <button class="close-btn" onclick="document.getElementById('devotionalModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p id="modalDevDate" style="font-size: 12px; color: #D4AF37; margin-bottom: 10px;"></p>
+            <div id="modalDevMessage" style="font-size: 15px; line-height: 1.6; color: #E6E6FA; white-space: pre-wrap;"></div>
+        </div>
+    </div>
+
     <div class="modal" id="profileModal"><div class="modal-content"><div class="modal-header"><h3>Update My Profile</h3><button class="close-btn" onclick="closeProfileModal()"><i class="fa-solid fa-xmark"></i></button></div><label>Full Name</label><input type="text" id="profName" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;"><label>Phone Number</label><input type="text" id="profPhone" style="width:100%; padding:10px; margin:10px 0; background:#1a1a1a; color:white; border:1px solid #4B0082; border-radius:5px;"><button class="btn-send" onclick="updateProfile()" style="margin-top:10px;">Save Changes</button><p id="profMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p></div></div>
     <div class="modal" id="notifModal"><div class="modal-content"><div class="modal-header"><h3>Notifications</h3><button class="close-btn" onclick="document.getElementById('notifModal').style.display='none'"><i class="fa-solid fa-xmark"></i></button></div><div id="notifBody"><p style="color:#999;">No new notifications.</p></div></div></div>
     <div class="modal" id="eventModal"><div class="modal-content"><div class="modal-header"><h3>Add New Event</h3><button class="close-btn" onclick="closeEventModal()"><i class="fa-solid fa-xmark"></i></button></div><label>Event Title</label><input type="text" id="eventTitle" placeholder="e.g. All-Night Prayer"><label>Date</label><input type="date" id="eventDate"><label>Time</label><input type="time" id="eventTime"><button class="btn-send" onclick="saveEvent()" style="margin-top:10px;">Save Event</button><p id="eventMsg" style="text-align:center; font-weight:bold; margin-top:10px;"></p></div></div>
@@ -291,6 +311,9 @@
         let currentUserName = '';
         let currentUserId = '';
         let userLeaderName = '';
+        
+        // Store current devotional globally so the modal can read it
+        let currentDevotional = { title: '', message: '', date: '' };
 
         async function loadDashboard() {
             const { data: { session } } = await supabaseClient.auth.getSession();
@@ -411,15 +434,30 @@
             }
 
             if (data) {
-                document.getElementById('devotional-title').textContent = data.title;
-                document.getElementById('devotional-message').textContent = `"${data.message}"`;
-                document.getElementById('devotional-date').textContent = `- ${new Date(data.devotional_date).toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}`;
+                currentDevotional = {
+                    title: data.title,
+                    message: data.message,
+                    date: new Date(data.devotional_date).toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })
+                };
+                document.getElementById('dev-title').textContent = data.title;
             } else {
-                document.getElementById('devotional-message').textContent = `"The Lord is my shepherd; I shall not want."`;
-                document.getElementById('devotional-date').textContent = "- Psalm 23:1";
+                currentDevotional = {
+                    title: "Daily Scripture",
+                    message: "The Lord is my shepherd; I shall not want.",
+                    date: "Psalm 23:1"
+                };
+                document.getElementById('dev-title').textContent = "Daily Scripture";
             }
         }
 
+        function openDevotionalModal() {
+            document.getElementById('modalDevTitle').textContent = currentDevotional.title;
+            document.getElementById('modalDevDate').textContent = currentDevotional.date;
+            document.getElementById('modalDevMessage').textContent = currentDevotional.message;
+            document.getElementById('devotionalModal').style.display = 'flex';
+        }
+
+        // Rest of the functions remain exactly the same as the previous version...
         async function loadPastorCharts() {
             const now = new Date();
             const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
