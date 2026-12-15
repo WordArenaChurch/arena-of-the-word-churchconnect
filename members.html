@@ -14,29 +14,23 @@
         .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
         .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; transition: color 0.3s; }
         .back-btn:hover { color: #D4AF37; }
-
         .container { max-width: 600px; margin: auto; background: #2a2a2a; padding: 20px; border-radius: 10px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-bottom: 20px; }
         input, select, button { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
         button { background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: all 0.3s ease; }
         button:hover { background: linear-gradient(135deg, #2a004d 0%, #4B0082 100%); transform: translateY(-1px); box-shadow: 0 6px 8px rgba(212, 175, 55, 0.3); }
-        
         .member-item { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #4B0082; padding: 15px 0; }
         .member-info { flex: 1; }
         .member-name { font-weight: bold; font-size: 18px; color: #D4AF37; margin-bottom: 5px; }
         .member-details { font-size: 14px; color: #ccc; margin-bottom: 5px; }
         .edit-btn { background: transparent; border: 1px solid #D4AF37; color: #D4AF37; width: 40px; height: 40px; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; margin: 0; padding: 0; }
         .edit-btn:hover { background: #D4AF37; color: #1a1a1a; }
-
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
         .modal-content { background: #2a2a2a; padding: 20px; border-radius: 10px; width: 90%; max-width: 400px; border: 1px solid #D4AF37; }
         .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
         .modal-header h3 { margin: 0; color: #D4AF37; }
         .close-btn { background: transparent; color: #d9534f; border: none; font-size: 20px; cursor: pointer; width: auto; padding: 0; margin: 0; box-shadow: none;}
         .close-btn:hover { background: transparent; transform: none; color: white; }
-        
         .export-btn { width: auto; padding: 8px 15px; margin: 0; font-size: 12px; background: #2a2a2a; border-color: #D4AF37; }
-        
-        /* Search Bar Style */
         .search-container { position: relative; margin-bottom: 15px; }
         .search-container i { position: absolute; left: 15px; top: 22px; color: #D4AF37; }
         .search-container input { padding-left: 40px; }
@@ -71,13 +65,10 @@
             <h3 style="margin: 0;">All Members</h3>
             <button class="export-btn" onclick="downloadCSV()"><i class="fa-solid fa-download"></i> Export CSV</button>
         </div>
-        
-        <!-- SEARCH BAR -->
         <div class="search-container">
             <i class="fa-solid fa-search"></i>
             <input type="text" id="searchInput" placeholder="Search by name or phone..." onkeyup="filterMembers()">
         </div>
-
         <div id="memberList"><p>Loading members...</p></div>
     </div>
 
@@ -113,10 +104,15 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         let allMembers = []; 
+        let currentUserRole = 'Member'; // NEW: Store the user's role
 
         async function checkAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) { window.location.href = 'login.html'; return false; }
+            
+            // Fetch the user's role
+            const { data: profile } = await supabaseClient.from('profiles').select('role').eq('id', session.user.id).single();
+            if (profile) currentUserRole = profile.role;
             return true;
         }
 
@@ -130,10 +126,9 @@
             if (data.length === 0) { listContainer.innerHTML = '<p>No members yet.</p>'; return; }
 
             allMembers = data; 
-            renderMemberList(allMembers); // Render using the new function
+            renderMemberList(allMembers); 
         }
 
-        // --- NEW: RENDER LIST FUNCTION ---
         function renderMemberList(membersToDisplay) {
             const listContainer = document.getElementById('memberList');
             listContainer.innerHTML = ''; 
@@ -167,7 +162,6 @@
             });
         }
 
-        // --- NEW: SEARCH FILTER FUNCTION ---
         function filterMembers() {
             const searchTerm = document.getElementById('searchInput').value.toLowerCase();
             
@@ -194,10 +188,13 @@
             document.getElementById('editLeader').value = member.assigned_leader;
             document.getElementById('editStatus').value = member.status || 'Active';
 
-           // Show delete button only for Pastors
-if (currentUserRole === 'Pastor') {
-    document.getElementById('deleteBtn').style.display = 'block';
-}
+            // Show delete button ONLY for Pastors
+            if (currentUserRole === 'Pastor') {
+                document.getElementById('deleteBtn').style.display = 'block';
+            } else {
+                document.getElementById('deleteBtn').style.display = 'none';
+            }
+
             document.getElementById('editModal').style.display = 'flex';
         }
 
@@ -205,19 +202,20 @@ if (currentUserRole === 'Pastor') {
             document.getElementById('editModal').style.display = 'none';
             document.getElementById('editMessage').textContent = '';
         }
+
         window.deleteMember = async function() {
-    const id = document.getElementById('editId').value;
-    if (!confirm("Are you sure you want to permanently delete this member? This cannot be undone.")) return;
-    
-    const { error } = await supabaseClient.from('members').delete().eq('id', id);
-    if (error) {
-        alert("Error deleting member. " + error.message);
-    } else {
-        alert("Member deleted successfully.");
-        closeModal();
-        loadMembers();
-    }
-}
+            const id = document.getElementById('editId').value;
+            if (!confirm("Are you sure you want to permanently delete this member? This cannot be undone.")) return;
+            
+            const { error } = await supabaseClient.from('members').delete().eq('id', id);
+            if (error) {
+                alert("Error deleting member. " + error.message);
+            } else {
+                alert("Member deleted successfully.");
+                closeModal();
+                loadMembers();
+            }
+        }
 
         document.getElementById('memberForm').addEventListener('submit', async (e) => {
             e.preventDefault(); 
@@ -274,7 +272,6 @@ if (currentUserRole === 'Pastor') {
             btn.textContent = 'Update Member'; btn.disabled = false;
         });
 
-        // --- EXPORT TO CSV ---
         function downloadCSV() {
             if (!allMembers || allMembers.length === 0) return alert("No members to download.");
             let csvContent = "data:text/csv;charset=utf-8,First Name,Last Name,Phone,Email,Leader,Status\n";
