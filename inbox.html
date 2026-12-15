@@ -17,9 +17,16 @@
         
         .container { max-width: 600px; margin: auto; }
         .message-card { background: #2a2a2a; border: 1px solid #4B0082; border-left: 5px solid #D4AF37; padding: 15px; border-radius: 8px; margin-bottom: 15px; }
+        .message-card.handled { opacity: 0.6; border-left-color: #006400; }
         .msg-header { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 12px; color: #999; }
         .msg-sender { font-weight: bold; color: #D4AF37; font-size: 14px; }
-        .msg-body { font-size: 15px; color: #E6E6FA; line-height: 1.5; }
+        .msg-body { font-size: 15px; color: #E6E6FA; line-height: 1.5; margin-bottom: 15px; }
+        
+        .action-row { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 8px; border-radius: 5px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; text-decoration: none; border: 1px solid #D4AF37; }
+        .btn-wa { background-color: #25D366; color: white; border-color: #25D366; }
+        .btn-handle { background-color: #4B0082; color: #D4AF37; }
+        .btn-handle.done { background-color: #006400; color: white; border-color: #006400; }
     </style>
 </head>
 <body>
@@ -33,9 +40,7 @@
     </div>
 
     <div class="container">
-        <div id="inboxList">
-            <p>Loading messages...</p>
-        </div>
+        <div id="inboxList"><p>Loading messages...</p></div>
     </div>
 
     <script>
@@ -43,52 +48,70 @@
         const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
+        let currentUserRole = 'Member';
+        let currentUserName = '';
+
         async function loadInbox() {
             const { data: { session } } = await supabaseClient.auth.getSession();
             if (!session) { window.location.href = 'login.html'; return; }
 
             const { data: profile } = await supabaseClient.from('profiles').select('*').eq('id', session.user.id).single();
-            let role = profile ? profile.role : 'Member';
-            let name = profile ? profile.full_name : session.user.email;
+            currentUserRole = profile ? profile.role : 'Member';
+            currentUserName = profile ? profile.full_name : session.user.email;
 
-            // Only Pastor, Secretary, and Leaders can see this
-            if (role === 'Member') {
-                alert("Access Denied");
-                window.location.href = 'index.html';
-                return;
-            }
+            if (currentUserRole === 'Member') { alert("Access Denied"); window.location.href = 'index.html'; return; }
 
             const list = document.getElementById('inboxList');
             
-            // Pastors and Secretaries see messages to "Pastor". Leaders see messages to their own name.
             let query = supabaseClient.from('messages').select('*').order('created_at', { ascending: false });
-            if (role === 'Leader') {
-                query = query.eq('recipient', name);
-            } else {
-                query = query.eq('recipient', 'Pastor');
-            }
+            if (currentUserRole === 'Leader') query = query.eq('recipient', currentUserName);
+            else query = query.eq('recipient', 'Pastor');
 
             const { data, error } = await query;
 
-            if (error || data.length === 0) {
-                list.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">No messages yet.</p>';
-                return;
-            }
+            if (error || data.length === 0) { list.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">No messages yet.</p>'; return; }
 
             list.innerHTML = '';
             data.forEach(msg => {
                 const date = new Date(msg.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute:'2-digit' });
+                const isHandled = msg.status === 'Handled';
+                
+                // We need the sender's phone number to reply via WhatsApp
+                let waLink = '#';
+                // In a real scenario, we'd fetch the member's phone. For now, we'll link to a search or just show the button.
+                // Let's keep it simple: if handled, hide the button.
+                const handleText = isHandled ? 'Handled ✓' : 'Mark Handled';
+                const handleClass = isHandled ? 'btn btn-handle done' : 'btn btn-handle';
+
                 list.innerHTML += `
-                    <div class="message-card">
+                    <div class="message-card ${isHandled ? 'handled' : ''}">
                         <div class="msg-header">
                             <span class="msg-sender">From: ${msg.sender_name}</span>
                             <span>${date}</span>
                         </div>
                         <div class="msg-body">${msg.message}</div>
+                        <div class="action-row">
+                            <button class="${handleClass}" onclick="markHandled(${msg.id}, this)">${handleText}</button>
+                        </div>
                     </div>
                 `;
             });
         }
+
+        window.markHandled = async function(id, btn) {
+            if (btn.classList.contains('done')) return;
+            btn.textContent = 'Saving...';
+            const { error } = await supabaseClient.from('messages').update({ status: 'Handled' }).eq('id', id);
+            if (error) {
+                alert("Error marking as handled");
+                btn.textContent = 'Mark Handled';
+            } else {
+                btn.textContent = 'Handled ✓';
+                btn.classList.add('done');
+                btn.closest('.message-card').classList.add('handled');
+            }
+        }
+
         loadInbox();
     </script>
 </body>

@@ -64,7 +64,6 @@
         .list-item-left { display: flex; align-items: center; gap: 10px; }
         .list-icon { color: #D4AF37; }
 
-        /* UPDATED DEVOTIONAL CARD */
         .devotional-card { background: linear-gradient(135deg, #2a004d 0%, #1a1a1a 100%); border: 1px solid #D4AF37; border-radius: 12px; padding: 20px; margin-bottom: 30px; box-shadow: 0 8px 16px rgba(0,0,0,0.4); cursor: pointer; display: flex; justify-content: space-between; align-items: center; transition: transform 0.3s; }
         .devotional-card:hover { transform: translateY(-2px); }
         .devotional-card h4 { margin: 0 0 5px 0; color: #D4AF37; font-size: 18px; }
@@ -148,7 +147,6 @@
             <p id="sub-greeting">Here is what is happening in the church today.</p>
         </div>
 
-        <!-- LATEST SERMON (Visible to everyone) -->
         <div id="sermonContainer" style="display: none;">
             <div class="sermon-card">
                 <div>
@@ -231,6 +229,9 @@
                     <h3 class="section-title">Giving Analytics (This Year)</h3>
                     <div class="chart-container"><canvas id="givingChart"></canvas></div>
                     
+                    <h3 class="section-title">Giving by Category (This Year)</h3>
+                    <div class="chart-container"><canvas id="givingCategoryChart"></canvas></div>
+
                     <h3 class="section-title">This Sunday's Breakdown</h3>
                     <div class="chart-container"><canvas id="pieChart"></canvas></div>
                 </div>
@@ -240,7 +241,6 @@
         <!-- MEMBER & LEADER EXCLUSIVE VIEW -->
         <div id="member-view" style="display: none;">
             
-            <!-- NEW COMPACT DEVOTIONAL CARD -->
             <div class="devotional-card" id="devotionalCard" onclick="openDevotionalModal()">
                 <div>
                     <h4 id="dev-title">Today's Devotional</h4>
@@ -285,7 +285,6 @@
     <!-- MODALS -->
     <div class="modal" id="statModal"><div class="modal-content"><div class="modal-header"><h3 id="modalTitle">Names</h3><button class="close-btn" onclick="closeStatModal()"><i class="fa-solid fa-xmark"></i></button></div><div id="modalBody"></div></div></div>
     
-    <!-- DEVOTIONAL MODAL -->
     <div class="modal" id="devotionalModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -311,8 +310,6 @@
         let currentUserName = '';
         let currentUserId = '';
         let userLeaderName = '';
-        
-        // Store current devotional globally so the modal can read it
         let currentDevotional = { title: '', message: '', date: '' };
 
         async function loadDashboard() {
@@ -342,7 +339,6 @@
             let greeting = hour < 12 ? "Good Morning" : (hour < 18 ? "Good Afternoon" : "Good Evening");
             document.getElementById('greeting').textContent = `${greeting}, ${currentUserName}`;
 
-            // --- BIRTHDAY BANNER ---
             const todayMMDD = `${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
             const { data: bdayData } = await supabaseClient.from('members').select('first_name, last_name, date_of_birth');
             let birthdaysToday = [];
@@ -359,7 +355,6 @@
                 document.getElementById('birthdayText').textContent = `Join us in wishing ${birthdaysToday.join(' and ')} a very Happy Birthday! 🎉`;
             }
 
-            // --- LATEST SERMON ---
             const { data: latestSermon } = await supabaseClient.from('announcements').select('*').not('sermon_url', 'is', null).order('created_at', { ascending: false }).limit(1);
             if (latestSermon && latestSermon.length > 0) {
                 document.getElementById('sermonContainer').style.display = 'block';
@@ -367,7 +362,6 @@
                 document.getElementById('sermonLink').href = latestSermon[0].sermon_url;
             }
 
-            // --- ROLE LOGIC ---
             if (currentUserRole === 'Member') {
                 document.getElementById('personal-view').style.display = 'block';
                 document.getElementById('admin-view').style.display = 'none';
@@ -457,17 +451,22 @@
             document.getElementById('devotionalModal').style.display = 'flex';
         }
 
-        // Rest of the functions remain exactly the same as the previous version...
+        // --- PASTOR CHARTS ---
         async function loadPastorCharts() {
             const now = new Date();
             const startOfYear = new Date(now.getFullYear(), 0, 1).toISOString();
-            const { data: givingData } = await supabaseClient.from('giving').select('amount, giving_date').gte('giving_date', startOfYear.split('T')[0]);
+            const { data: givingData } = await supabaseClient.from('giving').select('amount, giving_date, category').gte('giving_date', startOfYear.split('T')[0]);
             
             const monthlyGiving = [0,0,0,0,0,0,0,0,0,0,0,0];
+            const categoryTotals = {};
+            
             if (givingData) {
                 givingData.forEach(g => {
                     const month = new Date(g.giving_date).getMonth();
                     monthlyGiving[month] += Number(g.amount);
+                    
+                    const cat = g.category || 'Other';
+                    categoryTotals[cat] = (categoryTotals[cat] || 0) + Number(g.amount);
                 });
             }
 
@@ -480,6 +479,17 @@
                 options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: '#333' }, ticks: { color: '#999' } }, x: { grid: { display: false }, ticks: { color: '#999' } } } }
             });
 
+            // Giving by Category
+            new Chart(document.getElementById('givingCategoryChart').getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(categoryTotals),
+                    datasets: [{ data: Object.values(categoryTotals), backgroundColor: ['#4B0082', '#D4AF37', '#006400', '#d9534f', '#8A2BE2'], borderWidth: 0 }]
+                },
+                options: { responsive: true, plugins: { legend: { labels: { color: '#E6E6FA' } } } }
+            });
+
+            // Attendance Pie Chart
             const { data: datesData } = await supabaseClient.from('attendance').select('service_date').order('service_date', { ascending: false }).limit(1);
             if (datesData && datesData.length > 0) {
                 const lastDate = datesData[0].service_date;
@@ -502,6 +512,8 @@
                 });
             }
         }
+
+        // ... (Rest of the functions from the previous version remain exactly the same: fetchMyAttendance, fetchMyGiving, loadSecretaryDesk, loadLeaderFlock, loadPastoralCare, loadEvents, openEventModal, closeEventModal, saveEvent, loadNotifications, openNotifications, openProfileModal, closeProfileModal, updateProfile, loadAdminData, renderChart, sendMessage, openStatModal, closeStatModal, toggleUserMenu, window.onclick, logout, loadDashboard) ...
 
         async function fetchMyAttendance(memberName) {
             const now = new Date(); const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
