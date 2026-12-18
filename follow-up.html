@@ -8,22 +8,22 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
-        
-        /* Glass Header */
         .header-container { position: relative; width: 100%; height: 120px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
         .header-bg { position: absolute; top: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.4); z-index: 1; }
         .header-glass { position: relative; z-index: 2; background: rgba(26, 26, 26, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: 90%; max-width: 500px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
-        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; text-shadow: 1px 1px 3px rgba(0,0,0,0.8); }
-        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; transition: color 0.3s; }
+        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; }
+        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; }
         .back-btn:hover { color: #D4AF37; }
 
-        /* Containers */
         .container { max-width: 600px; margin: auto; background: #2a2a2a; padding: 20px; border-radius: 10px; border: 1px solid #4B0082; box-shadow: 0 4px 6px rgba(0,0,0,0.3); margin-bottom: 20px; }
         input, select, button, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; font-family: inherit; }
         button { background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); transition: all 0.3s ease; }
         button:hover { background: linear-gradient(135deg, #2a004d 0%, #4B0082 100%); transform: translateY(-1px); box-shadow: 0 6px 8px rgba(212, 175, 55, 0.3); }
 
-        /* Group Cards */
+        .tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { flex: 1; padding: 10px; background: #2a2a2a; border: 1px solid #4B0082; border-radius: 8px; color: #999; cursor: pointer; font-weight: bold; text-align: center; }
+        .tab-btn.active { background: #4B0082; color: #D4AF37; border-color: #D4AF37; }
+
         .leader-group { background: #222; border-left: 5px solid #D4AF37; padding: 15px; margin-bottom: 20px; border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
         .leader-title { font-size: 18px; font-weight: bold; color: #D4AF37; margin-bottom: 15px; border-bottom: 1px solid #4B0082; padding-bottom: 10px; }
         
@@ -32,14 +32,18 @@
         .absentee-phone { font-size: 13px; color: #999; margin-bottom: 10px; }
         
         .action-row { display: flex; gap: 10px; margin-top: 10px; }
-        .btn-wa { background-color: #25D366; color: white; border: none; text-decoration: none; padding: 8px 15px; border-radius: 5px; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; gap: 5px; width: auto; flex: 1; justify-content: center; }
-        .btn-wa:hover { background-color: #128C7E; color: white; }
-        
-        .btn-save-note { background-color: #4B0082; color: #D4AF37; border: 1px solid #D4AF37; padding: 8px 15px; font-size: 13px; width: auto; flex: 1; margin: 0; }
-        
-        .note-input { margin: 5px 0; font-size: 13px; padding: 8px; }
+        .btn-wa { background-color: #25D366; color: white; border: none; text-decoration: none; padding: 10px 15px; border-radius: 5px; font-size: 13px; font-weight: bold; display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1; cursor: pointer; }
+        .btn-wa:hover { background-color: #128C7E; }
+        .btn-copy { background-color: #2a2a2a; color: #D4AF37; border: 1px solid #D4AF37; padding: 10px 15px; border-radius: 5px; font-size: 13px; font-weight: bold; cursor: pointer; flex: 1; }
+        .btn-copy:hover { background-color: #3a3a3a; }
         
         .bulk-wa-btn { display: block; text-align: center; margin-top: 15px; background-color: #25D366; color: white; padding: 12px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 15px; }
+        
+        .status-badge { display: inline-block; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; margin-left: 10px; }
+        .badge-pending { background-color: #ff9800; color: #333; }
+        .badge-done { background-color: #006400; color: white; }
+
+        #loading { text-align: center; color: #999; margin-top: 50px; }
     </style>
 </head>
 <body>
@@ -48,18 +52,29 @@
         <div class="header-bg"></div>
         <div class="header-glass">
             <a href="index.html" class="back-btn">← Dashboard</a>
-            <h2>Follow-Up Summary</h2>
+            <h2>Follow-Up Center</h2>
         </div>
     </div>
 
     <div class="container">
-        <label>Select Service Date to Generate Follow-up:</label>
-        <input type="date" id="followUpDate">
-        <button onclick="generateFollowUp()">Generate Summary</button>
+        <div class="tabs">
+            <button class="tab-btn active" id="tabAbsent" onclick="switchTab('absent')">Absent Members</button>
+            <button class="tab-btn" id="tabVisitors" onclick="switchTab('visitors')">First Timers</button>
+        </div>
+
+        <div id="absentContent">
+            <label>Select Service Date to Generate Follow-up:</label>
+            <input type="date" id="followUpDate">
+            <button onclick="generateFollowUp()">Generate Summary</button>
+        </div>
+
+        <div id="visitorsContent" style="display: none;">
+            <p style="font-size: 13px; color: #999; margin-bottom: 15px;">First Timers who have not been followed up yet.</p>
+            <button onclick="loadFirstTimers()">Refresh List</button>
+        </div>
     </div>
 
     <div class="container" id="resultsContainer" style="display: none;">
-        <h3 style="color:#D4AF37; text-align:center;">Absentees by Leader</h3>
         <div id="summaryList"></div>
     </div>
 
@@ -69,6 +84,7 @@
         const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         
         document.getElementById('followUpDate').valueAsDate = new Date();
+        let currentTab = 'absent';
 
         async function checkAuth() {
             const { data: { session } } = await supabaseClient.auth.getSession();
@@ -76,6 +92,34 @@
             return true;
         }
 
+        function switchTab(tab) {
+            currentTab = tab;
+            document.getElementById('tabAbsent').classList.toggle('active', tab === 'absent');
+            document.getElementById('tabVisitors').classList.toggle('active', tab === 'visitors');
+            
+            document.getElementById('absentContent').style.display = tab === 'absent' ? 'block' : 'none';
+            document.getElementById('visitorsContent').style.display = tab === 'visitors' ? 'block' : 'none';
+            
+            document.getElementById('resultsContainer').style.display = 'none';
+            document.getElementById('summaryList').innerHTML = '';
+        }
+
+        // --- COPY TO CLIPBOARD FUNCTION ---
+        function copyMessage(btn, message) {
+            navigator.clipboard.writeText(message).then(() => {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Copied!';
+                btn.style.backgroundColor = '#006400';
+                btn.style.color = 'white';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.style.backgroundColor = '';
+                    btn.style.color = '';
+                }, 2000);
+            });
+        }
+
+        // --- ABSENT MEMBERS FOLLOW-UP ---
         async function generateFollowUp() {
             if (!await checkAuth()) return;
             const date = document.getElementById('followUpDate').value;
@@ -85,16 +129,9 @@
             
             summaryList.innerHTML = '<p>Loading...</p>'; resContainer.style.display = 'block';
 
-            // Fetch absentees, but we also need their phone numbers. 
-            // We have to join the attendance table with the members table!
             const { data, error } = await supabaseClient
                 .from('attendance')
-                .select(`
-                    *,
-                    members (
-                        phone
-                    )
-                `)
+                .select(`*, members (phone)`)
                 .eq('service_date', date)
                 .eq('status', 'Absent');
 
@@ -112,7 +149,6 @@
             for (const leader in grouped) {
                 const members = grouped[leader];
                 
-                // 1. Build the bulk message for the Leader
                 let waMsg = `Hello ${leader}, here are the members who missed service on ${date}:\n\n`;
                 members.forEach((m, i) => { waMsg += `${i + 1}. ${m.member_name}\n`; });
                 waMsg += `\nPlease reach out to them. God bless you!`;
@@ -122,23 +158,19 @@
                 groupDiv.className = 'leader-group';
                 groupDiv.innerHTML = `<div class="leader-title"><i class="fa-solid fa-user-tie"></i> Leader: ${leader}</div>`;
                 
-                // 2. Build the individual member cards
                 members.forEach(m => {
                     const phone = m.members ? m.members.phone : '';
-                    // Clean phone number for WhatsApp (remove spaces/symbols)
                     const cleanPhone = phone ? phone.replace(/\D/g,'') : '';
                     const memberWaLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=Hello%20${m.member_name.split(' ')[0]},%20we%20missed%20you%20at%20church%20on%20${date}.%20Hope%20you%20are%20doing%20well!` : '#';
+                    const memberMsg = `Hello ${m.member_name.split(' ')[0]}, we missed you at church on ${date}. Hope you are doing well!`;
 
                     groupDiv.innerHTML += `
                         <div class="absentee-card">
                             <div class="absentee-name">${m.member_name}</div>
                             <div class="absentee-phone"><i class="fa-solid fa-phone"></i> ${phone || 'No phone on file'}</div>
-                            
-                            <textarea class="note-input" id="note-${m.id}" placeholder="Type follow-up note here... (e.g. Called, traveling)"></textarea>
-                            
                             <div class="action-row">
-                                ${cleanPhone ? `<a href="${memberWaLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message Member</a>` : ''}
-                                <button class="btn-save-note" onclick="saveNote(${m.member_id}, '${m.id}')">Save Note</button>
+                                ${cleanPhone ? `<a href="${memberWaLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Message</a>` : ''}
+                                <button class="btn-copy" onclick="copyMessage(this, '${memberMsg.replace(/'/g, "\\'")}')"><i class="fa-solid fa-copy"></i> Copy Text</button>
                             </div>
                         </div>
                     `;
@@ -149,35 +181,58 @@
             }
         }
 
-        // 3. Save the note to the database
-        window.saveNote = async function(memberId, attendanceId) {
+        // --- FIRST TIMERS FOLLOW-UP ---
+        async function loadFirstTimers() {
             if (!await checkAuth()) return;
-            const noteText = document.getElementById(`note-${attendanceId}`).value;
-            const btn = event.target;
+            const resContainer = document.getElementById('resultsContainer');
+            const summaryList = document.getElementById('summaryList');
+            
+            summaryList.innerHTML = '<p>Loading...</p>'; resContainer.style.display = 'block';
 
+            const { data, error } = await supabaseClient
+                .from('first_timers')
+                .select('*')
+                .eq('status', 'Pending')
+                .order('created_at', { ascending: false });
+
+            if (error) { summaryList.innerHTML = `<p style="color: red;">Error: ${error.message}</p>`; return; }
+            if (data.length === 0) { summaryList.innerHTML = '<p style="color: green; text-align:center;">All First Timers have been followed up!</p>'; return; }
+
+            summaryList.innerHTML = '';
+            data.forEach(v => {
+                const cleanPhone = v.phone ? v.phone.replace(/\D/g,'') : '';
+                const msg = `Hello ${v.first_name}, this is Pastor from Arena of The Word Chapel. Thank you for visiting us! We would love to connect with you.`;
+                const waLink = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}` : '#';
+
+                summaryList.innerHTML += `
+                    <div class="absentee-card" style="border-left: 4px solid #D4AF37;">
+                        <div class="absentee-name">${v.first_name} ${v.last_name} <span class="status-badge badge-pending">Pending</span></div>
+                        <div class="absentee-phone">📞 ${v.phone} | Invited by: ${v.invited_by || 'Unknown'}</div>
+                        <div class="action-row">
+                            ${cleanPhone ? `<a href="${waLink}" target="_blank" class="btn-wa"><i class="fa-brands fa-whatsapp"></i> Welcome Message</a>` : ''}
+                            <button class="btn-copy" onclick="copyMessage(this, '${msg.replace(/'/g, "\\'")}')"><i class="fa-solid fa-copy"></i> Copy Text</button>
+                        </div>
+                        <button onclick="markContacted(${v.id}, this)" style="background: #006400; color: white; margin-top: 10px; padding: 8px;">Mark as Contacted ✓</button>
+                    </div>
+                `;
+            });
+        }
+
+        window.markContacted = async function(id, btn) {
             btn.textContent = 'Saving...';
-
-            // We will update the member's record with the follow-up note
-            // (Assuming you add a 'follow_up_note' column to the members table later)
-            const { error } = await supabaseClient
-                .from('members')
-                .update({ last_follow_up: new Date().toISOString() }) // We can just record the date for now
-                .eq('id', memberId);
-
+            const { error } = await supabaseClient.from('first_timers').update({ status: 'Contacted' }).eq('id', id);
             if (error) {
-                alert('Error saving note.');
-                btn.textContent = 'Save Note';
+                alert("Error updating status");
+                btn.textContent = 'Mark as Contacted ✓';
             } else {
-                btn.textContent = 'Saved!';
-                btn.style.backgroundColor = '#006400';
-                btn.style.color = 'white';
-                setTimeout(() => {
-                    btn.textContent = 'Save Note';
-                    btn.style.backgroundColor = '#4B0082';
-                    btn.style.color = '#D4AF37';
-                }, 2000);
+                btn.closest('.absentee-card').style.opacity = '0.5';
+                btn.textContent = 'Contacted ✓';
+                btn.disabled = true;
             }
         }
+
+        // Initialize the page
+        checkAuth().then(ok => { if (ok) generateFollowUp(); });
     </script>
 </body>
 </html>
