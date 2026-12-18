@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthdays - Word Arena</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; margin: 0; padding: 20px; color: #E6E6FA; }
+        .header-container { position: relative; width: 100%; height: 120px; overflow: hidden; display: flex; align-items: center; justify-content: center; border-bottom: 3px solid #D4AF37; margin-bottom: 20px; }
+        .header-bg { position: absolute; top: -20px; left: -20px; width: calc(100% + 40px); height: calc(100% + 40px); background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.4); z-index: 1; }
+        .header-glass { position: relative; z-index: 2; background: rgba(26, 26, 26, 0.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); width: 90%; max-width: 500px; border-radius: 12px; border: 1px solid rgba(212, 175, 55, 0.3); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); }
+        .header-glass h2 { margin: 0; font-size: 18px; color: #D4AF37; }
+        .back-btn { color: #E6E6FA; text-decoration: none; font-weight: bold; font-size: 14px; }
+        .back-btn:hover { color: #D4AF37; }
+        
+        .container { max-width: 600px; margin: auto; }
+        .month-header { color: #D4AF37; font-size: 18px; margin-top: 25px; margin-bottom: 10px; border-bottom: 1px solid #4B0082; padding-bottom: 5px; }
+        .birthday-card { background: #2a2a2a; padding: 15px; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #D4AF37; }
+        .bday-name { font-weight: bold; color: #E6E6FA; }
+        .bday-date { color: #D4AF37; font-size: 14px; }
+        .bday-age { font-size: 12px; color: #999; }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <div class="header-bg"></div>
+        <div class="header-glass">
+            <a href="index.html" class="back-btn">← Dashboard</a>
+            <h2>Birthday Calendar</h2>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="birthdayList"><p>Loading birthdays...</p></div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://jicllwruxiyzdpkejtaq.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fXcxoM2F0834DkoaiVEgNw_dmveYxmv';
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        async function loadBirthdays() {
+            const { data: { session } } = await supabaseClient.auth.getSession();
+            if (!session) { window.location.href = 'login.html'; return; }
+
+            const list = document.getElementById('birthdayList');
+            const { data, error } = await supabaseClient.from('members').select('first_name, last_name, date_of_birth').not('date_of_birth', 'is', null);
+
+            if (error || !data || data.length === 0) {
+                list.innerHTML = '<p style="color:#999; text-align:center;">No birthdays recorded yet.</p>';
+                return;
+            }
+
+            // Group by month
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const grouped = {};
+            
+            const today = new Date();
+            const currentMonth = today.getMonth();
+
+            data.forEach(m => {
+                if (m.date_of_birth) {
+                    const dob = new Date(m.date_of_birth);
+                    const month = dob.getMonth();
+                    const day = dob.getDate();
+                    if (!grouped[month]) grouped[month] = [];
+                    grouped[month].push({
+                        name: `${m.first_name} ${m.last_name}`,
+                        day: day,
+                        age: today.getFullYear() - dob.getFullYear()
+                    });
+                }
+            });
+
+            list.innerHTML = '';
+
+            // Sort months starting from current month
+            for (let i = 0; i < 12; i++) {
+                const monthIndex = (currentMonth + i) % 12;
+                if (grouped[monthIndex]) {
+                    const monthDiv = document.createElement('div');
+                    monthDiv.innerHTML = `<h3 class="month-header">${months[monthIndex]}</h3>`;
+                    
+                    grouped[monthIndex].sort((a, b) => a.day - b.day).forEach(person => {
+                        monthDiv.innerHTML += `
+                            <div class="birthday-card">
+                                <div>
+                                    <div class="bday-name"><i class="fa-solid fa-cake-candles" style="color:#D4AF37;"></i> ${person.name}</div>
+                                    <div class="bday-age">Turning ${person.age} this year</div>
+                                </div>
+                                <div class="bday-date">${months[monthIndex].substring(0,3)} ${person.day}</div>
+                            </div>
+                        `;
+                    });
+                    list.appendChild(monthDiv);
+                }
+            }
+        }
+
+        loadBirthdays();
+    </script>
+</body>
+</html>

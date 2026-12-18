@@ -5,38 +5,46 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Word Arena</title>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .login-box { background: #2a2a2a; padding: 30px; border-radius: 10px; width: 100%; max-width: 350px; border-top: 5px solid #D4AF37; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
-    .login-logo {
-    display: block;
-    margin: 0 auto 15px auto; /* Centers the logo and adds space below */
-    width: 100px;
-    height: 100px;
-    border-radius: 50%; /* Makes it a circle */
-    object-fit: cover;
-    border: 3px solid #D4AF37; /* Gold border */
-    box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); /* Gold glow */
-}
-    h2 { text-align: center; color: #D4AF37; margin-bottom: 20px; }
-    input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: #1a1a1a; color: white; }
-    button { width: 100%; padding: 12px; background-color: #4B0082; color: #D4AF37; border: none; border-radius: 5px; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; }
-    button:hover { background-color: #3a0066; }
-    #message { text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px; }
-</style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; color: white; padding: 20px; box-sizing: border-box; }
+        
+        .login-wrapper { position: relative; width: 100%; max-width: 400px; overflow: hidden; border-radius: 15px; border: 1px solid rgba(212, 175, 55, 0.3); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5); padding: 30px; }
+        
+        .login-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-image: url('logo.jpg'); background-size: cover; background-position: center; filter: blur(8px) brightness(0.25); z-index: 0; }
+        
+        .login-content { position: relative; z-index: 1; }
+        
+        img.logo { display: block; margin: 0 auto 15px auto; width: 80px; height: 80px; border-radius: 50%; border: 2px solid #D4AF37; object-fit: cover; }
+        
+        h2 { text-align: center; color: #D4AF37; margin-bottom: 20px; }
+        
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #4B0082; border-radius: 5px; box-sizing: border-box; background: rgba(26, 26, 26, 0.8); color: white; }
+        
+        button { width: 100%; padding: 12px; background: linear-gradient(135deg, #4B0082 0%, #2a004d 100%); color: #D4AF37; border: 1px solid #D4AF37; font-weight: bold; font-size: 16px; cursor: pointer; margin-top: 10px; border-radius: 5px; }
+        button:hover { background: linear-gradient(135deg, #2a004d 0%, #4B0082 100%); }
+        
+        .forgot-link { text-align: center; margin-top: 15px; font-size: 13px; }
+        .forgot-link a { color: #D4AF37; text-decoration: none; }
+        
+        #message { text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px; }
+    </style>
 </head>
 <body>
 
-   <div class="login-box">
-    <!-- Logo goes here -->
-    <img src="logo.jpg" alt="Word Arena Logo" class="login-logo">
-    
-    <h2>Word Arena Login</h2>
-    <!-- ... rest of the form ... -->
-        <input type="email" id="email" placeholder="Email Address" required>
-        <input type="password" id="password" placeholder="Password" required>
-        <button onclick="login()" id="loginBtn">Login</button>
-        <p id="message"></p>
+    <div class="login-wrapper">
+        <div class="login-bg"></div>
+        <div class="login-content">
+            <img src="logo.jpg" alt="Logo" class="logo">
+            <h2>Word Arena Login</h2>
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button onclick="login()" id="loginBtn">Login</button>
+            <p id="message"></p>
+            <div class="forgot-link">
+                <a href="#" onclick="resetPassword()">Forgot Password?</a>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -53,10 +61,7 @@
             btn.textContent = 'Logging in...';
             btn.disabled = true;
 
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password,
-            });
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email: email, password: password });
 
             if (error) {
                 message.textContent = 'Error: ' + error.message;
@@ -66,9 +71,17 @@
             } else {
                 message.textContent = 'Login successful! Redirecting...';
                 message.style.color = 'green';
-                // Redirect to dashboard
                 window.location.href = 'index.html';
             }
+        }
+
+        async function resetPassword() {
+            const email = document.getElementById('email').value;
+            if (!email) { alert("Please enter your email address first."); return; }
+            
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email);
+            if (error) { alert("Error: " + error.message); }
+            else { alert("Password reset link sent to your email!"); }
         }
     </script>
 </body>
