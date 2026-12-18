@@ -54,10 +54,8 @@
                 return;
             }
 
-            // Group by month
             const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
             const grouped = {};
-            
             const today = new Date();
             const currentMonth = today.getMonth();
 
@@ -77,7 +75,6 @@
 
             list.innerHTML = '';
 
-            // Sort months starting from current month
             for (let i = 0; i < 12; i++) {
                 const monthIndex = (currentMonth + i) % 12;
                 if (grouped[monthIndex]) {
